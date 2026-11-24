@@ -3,8 +3,8 @@
   "tasks": [
     {
       "type": "shell",
-      "label": "C/C++: g++ build active file",
-      "command": "/usr/bin/g++ -fdiagnostics-color=always -std=c++20 -g -DGLM_ENABLE_EXPERIMENTAL $(find . -name '*.cpp') -o '${fileBasenameNoExtension}.out' -I. -I./includes -I${env:HOME}/vcpkg/installed/x64-linux/include -I${env:HOME}/vcpkg/installed/x64-linux/include/imgui -L${env:HOME}/vcpkg/installed/x64-linux/lib -limgui -lSDL3 -lSDL3_image -lGLEW -lGL",
+      "label": "Build Active Folder",
+      "command": "PKG_CONFIG_PATH=\"${env:HOME}/vcpkg/installed/x64-linux/lib/pkgconfig\" /usr/bin/g++ -fdiagnostics-color=always -std=c++20 -g -DGLM_ENABLE_EXPERIMENTAL $(find . -maxdepth 2 -name '*.cpp') -o '${fileDirname}/app.out' -I. -I./includes -I${workspaceFolder} -I${workspaceFolder}/includes -I${env:HOME}/vcpkg/installed/x64-linux/include -I${env:HOME}/vcpkg/installed/x64-linux/include/imgui -Wl,-rpath,${env:HOME}/vcpkg/installed/x64-linux/lib -limgui $(PKG_CONFIG_PATH=\"${env:HOME}/vcpkg/installed/x64-linux/lib/pkgconfig\" pkg-config --libs --static sdl3-image glew gl)",
       "options": {
         "cwd": "${fileDirname}"
       },
@@ -12,8 +12,7 @@
       "group": {
         "kind": "build",
         "isDefault": true
-      },
-      "detail": "Dynamic compiler task for all subprojects"
+      }
     }
   ]
 }
