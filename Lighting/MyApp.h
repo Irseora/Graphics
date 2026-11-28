@@ -13,14 +13,14 @@
 #include <SDL3/SDL_opengl.h>
 
 // Utils
-#include "includes/GLUtils.hpp"
-#include "includes/Camera.h"
-#include "includes/CameraManipulator.h"
+#include "GLUtils.hpp"
+#include "Camera.h"
+#include "CameraManipulator.h"
 
 struct SUpdateInfo
 {
 	float ElapsedTimeInSec = 0.0f; // Elapsed time since the start of the program
-	float DeltaTimeInSec = 0.0f;   // Elapsed time since the last update
+	float DeltaTimeInSec   = 0.0f; // Elapsed time since the last update
 };
 
 class CMyApp
@@ -32,20 +32,19 @@ public:
 	bool Init();
 	void Clean();
 
-	void Update(const SUpdateInfo &);
+	void Update( const SUpdateInfo& );
 	void Render();
 	void RenderGUI();
 
-	void KeyboardDown(const SDL_KeyboardEvent &);
-	void KeyboardUp(const SDL_KeyboardEvent &);
-	void MouseMove(const SDL_MouseMotionEvent &);
-	void MouseDown(const SDL_MouseButtonEvent &);
-	void MouseUp(const SDL_MouseButtonEvent &);
-	void MouseWheel(const SDL_MouseWheelEvent &);
+	void KeyboardDown(const SDL_KeyboardEvent&);
+	void KeyboardUp(const SDL_KeyboardEvent&);
+	void MouseMove(const SDL_MouseMotionEvent&);
+	void MouseDown(const SDL_MouseButtonEvent&);
+	void MouseUp(const SDL_MouseButtonEvent&);
+	void MouseWheel(const SDL_MouseWheelEvent&);
 	void Resize(int, int);
 
-	void OtherEvent(const SDL_Event &);
-
+	void OtherEvent( const SDL_Event& );
 protected:
 	void SetupDebugCallback();
 
@@ -63,16 +62,16 @@ protected:
 
 	// Table params
 
-	static constexpr float TABLE_SIZE = 5.0f;
-	static constexpr glm::vec3 TABLE_POS = glm::vec3(0.0f, 0.0f, 0.0f);
+	static constexpr float     TABLE_SIZE = 5.0f;
+	static constexpr glm::vec3 TABLE_POS = glm::vec3( 0.0f, 0.0f, 0.0f );
 
 	// Suzanne params
 
-	static constexpr glm::vec3 SUZANNE_POS = glm::vec3(2.0f, 1.0f, 2.0f);
+	static constexpr glm::vec3 SUZANNE_POS = glm::vec3( 2.0f, 1.0f, 2.0f );
 
 	// Sphere params
 
-	static constexpr glm::vec3 SPHERE_POS = glm::vec3(-2.0f, 1.0f, -2.0f);
+	static constexpr glm::vec3 SPHERE_POS = glm::vec3( -2.0f, 1.0f, -2.0f );
 
 	// Camera
 	Camera m_camera;
@@ -84,7 +83,7 @@ protected:
 
 	//
 	// OpenGL stuff
-	//
+	// 
 
 	// Variables needed for the shaders
 	GLuint m_programID = 0; // program of the shaders
@@ -122,7 +121,7 @@ protected:
 	void CleanGeometry();
 
 	// Texturing and its variables
-	GLuint m_SamplerID = 0;
+    GLuint m_SamplerID = 0;
 
 	GLuint m_woodTextureID = 0;
 	GLuint m_SuzanneTextureID = 0;
@@ -130,7 +129,7 @@ protected:
 
 	void SetCommonUniforms();
 
-	void DrawObject(OGLObject &obj, const glm::mat4 &world);
+	void DrawObject(OGLObject& obj, const glm::mat4& world);
 	void RenderTable();
 	void RenderBall();
 	void RenderSuzanne();

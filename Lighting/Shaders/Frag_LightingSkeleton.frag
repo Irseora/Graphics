@@ -32,6 +32,8 @@ uniform vec3 Ks = vec3( 1.0 );
 
 uniform float Shininess = 20.0;
 
+uniform vec3 eyepos;
+
 /* some help:
 	- normalize:  http://www.opengl.org/sdk/docs/manglsl/xhtml/normalize.xml
 	- dot product:   http://www.opengl.org/sdk/docs/manglsl/xhtml/dot.xml
@@ -61,25 +63,26 @@ struct MaterialProperties
 	float Shininess;
 };
 
-vec3 lighting(LightProperties light, vec3 position, vec3 normal, MaterialProperties material, vec3 colors[4], vec3 positions[4])
+vec3 lighting(LightProperties light, vec3 position, vec3 normal, MaterialProperties material)
 {
-	// Could add attenuation = strength of the light,
-	// but not needed on exam
+	vec3 ambient = vec3(0.0);
+	
+	// pos of light
 
-	vec3 toLight = 0.0;
-	if (light.pos.w = 0.0){
-		toLight = normalize(light.pos.xyz - position);
-	} else {
+	vec3 toLight = vec3(0.0);
+	if (light.pos.w == 0){
+		toLight = normalize(light.pos.xyz - position); 
+	}else{
 		toLight = normalize(light.pos.xyz);
 	}
 
-	vec3 toReflection = normalize(reflect(-toLight, normal));
+	//											color of light
+	vec3 diffuse = max(dot(toLight,normal),0.0) * light.Ld;
+	
 	vec3 toEye = normalize(eyepos - position);
-
-	vec3 ambient = vec3(0);
-	vec3 diffuse = max(dot(toLight, normal), 0) * light.Ld;
-	vec3 specular = pow(max(dot(toEye, toReflection), 0.0), 50.0) * vec3(1);
-
+	vec3 toReflection = normalize(reflect(-toLight,normal));
+	vec3 specular = pow(max(dot(toEye, toReflection),0.0),50.0) * vec3(1);
+	
 	return ambient + diffuse + specular;
 }
 
@@ -100,15 +103,13 @@ void main()
 	material.Ks = Ks;
 	material.Shininess = Shininess;
 
-	uniform vec3 eyepos;
-
-	// Sum all shaded color, then multiply with texture
 	vec3 colors[4] = vec3[4](
 		vec3(1,1,0),
 		vec3(1,0,0),
 		vec3(0,1,0),
 		vec3(0,0,1)
 	);
+
 	vec3 positions[4] = vec3[4](
 		vec3(-5,2,-5),
 		vec3(5,2,5),
@@ -116,22 +117,24 @@ void main()
 		vec3(-5,2,5)
 	);
 
-	vec3 shadedColor = vec3(0);
-	for (int i = 0; i < 4; i++)
-	{
-		light.pos.xyz = positions[i];
-		light.pos.w = 0.0;
-		light.Ld = colors[i];
-		shadedColor += lighting(light, worldPosition, normalize(worldNormal), material, colors, positions);
-	}
-	//vec3 shadedColor = lighting(light, worldPosition, normalize(worldNormal), material, colors, positions);
+	// Sum all shadedColor;
+	// Then multiply with texture;
 
-	// 0 = point light
-	// 1 = directional light (sun)
-	light.pos.w = 1.0;
+
+	vec3 shadedColor = vec3(0);
+	for (int i=0; i<4; i++){
+		// 0 means it a point light
+		light.pos.w = 0;
+		light.pos.xyz = positions[i];
+		light.Ld = colors[i];
+		shadedColor +=	lighting(light, worldPosition, normalize(worldNormal), material);
+	}
+
+	// 1 means its a directional light
+	light.pos.w = 1;
 	light.pos.xyz = vec3(1,1,1);
 	light.Ld = vec3(1);
-	shadedColor += lighting(light, worldPosition, normalize(worldNormal), material, colors, positions);
+	shadedColor += lighting(light, worldPosition, normalize(worldNormal), material);
 
 	outputColor = vec4(shadedColor, 1) * texture(textureImage, textureCoords);
 }
