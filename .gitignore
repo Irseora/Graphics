@@ -9,7 +9,6 @@ out/
 
 # Compiled Linux binaries (no extension) and object files
 *.o
-*.obj
 *.so
 *.a
 *.out
@@ -32,6 +31,10 @@ Debug/
 Release/
 x64/
 x86/
+*.slnx
+*.vcxproj
+*.vcxproj.filters
+
 
 # ===================================
 # VS Code user-specific workspace
@@ -53,3 +56,5 @@ Thumbs.db
 
 *.pdf
 *.docx
+
+imgui.ini
