@@ -3,6 +3,7 @@
         {
             "name": "Linux",
             "includePath": [
+                "${workspaceFolder}/Car Stealers VII/includes",
                 "${workspaceFolder}/**",
                 "${env:HOME}/vcpkg/installed/x64-linux/include/**"
             ],

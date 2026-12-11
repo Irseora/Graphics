@@ -1,3 +1,5 @@
+// Rockstar if you're reading this pls don't sue
+
 #include "MyApp.h"
 #include "includes/SDL_GLDebugMessageCallback.h"
 #include "includes/ObjParser.h"
@@ -42,7 +44,6 @@ void CMyApp::CleanShaders()
 
 void CMyApp::InitGeometry()
 {
-
 	const std::initializer_list<VertexAttributeDescriptor> vertexAttribList =
 	{
 		{ 0, offsetof( Vertex, position ), 3, GL_FLOAT },
@@ -50,92 +51,106 @@ void CMyApp::InitGeometry()
 		{ 2, offsetof( Vertex, texcoord ), 2, GL_FLOAT },
 	};
 
-	// Quad 
-
+	// Quad: Road / Ketchup
 	MeshObject<Vertex> quadMeshCPU;
-
 	quadMeshCPU.vertexArray = 
 	{
-		{ glm::vec3( -1, -1, 0 ),glm::vec3( 0.0, 0.0, 1.0 ), glm::vec2( 0.0, 0.0 ) },
-		{ glm::vec3(  1, -1, 0 ),glm::vec3( 0.0, 0.0, 1.0 ), glm::vec2( 1.0, 0.0 ) },
-		{ glm::vec3( -1,  1, 0 ),glm::vec3( 0.0, 0.0, 1.0 ), glm::vec2( 0.0, 1.0 ) },
-		{ glm::vec3(  1,  1, 0 ),glm::vec3( 0.0, 0.0, 1.0 ), glm::vec2( 1.0, 1.0 ) }
+					// Position			       // Normal v.			       // Texture UV
+		{ glm::vec3( -0.5, -0.5, 0 ),glm::vec3( 0.0, 1.0, 0.0 ), glm::vec2( 0.0, 0.0 ) },
+		{ glm::vec3(  0.5, -0.5, 0 ),glm::vec3( 0.0, 1.0, 0.0 ), glm::vec2( 1.0, 0.0 ) },
+		{ glm::vec3( -0.5,  0.5, 0 ),glm::vec3( 0.0, 1.0, 0.0 ), glm::vec2( 0.0, 1.0 ) },
+		{ glm::vec3(  0.5,  0.5, 0 ),glm::vec3( 0.0, 1.0, 0.0 ), glm::vec2( 1.0, 1.0 ) }
 	};
-
 	quadMeshCPU.indexArray =
 	{
 		0, 1, 2,
 		1, 3, 2
 	};
-
 	m_quadGPU = CreateGLObjectFromMesh( quadMeshCPU, vertexAttribList );
 
-	// Suzanne
+	// Police Car
+	MeshObject<Vertex> policeMeshCPU = ObjParser::parse("Assets/police.obj");
+	m_policeGPU = CreateGLObjectFromMesh(policeMeshCPU, vertexAttribList);
 
-	MeshObject<Vertex> suzanneMeshCPU = ObjParser::parse("Assets/Suzanne.obj");
-
-	m_SuzanneGPU = CreateGLObjectFromMesh( suzanneMeshCPU, vertexAttribList );
-
-	// Sphere
-
-	MeshObject<Vertex> sphereMeshCPU = ObjParser::parse("Assets/MarbleBall.obj");
-
-	m_sphereGPU = CreateGLObjectFromMesh( sphereMeshCPU, vertexAttribList );
+	// Cash
+	MeshObject<Vertex> cashMeshCPU = ObjParser::parse("Assets/cash.obj");
+	m_cashGPU = CreateGLObjectFromMesh(cashMeshCPU, vertexAttribList);
 }
 
 void CMyApp::CleanGeometry()
 {
-	CleanOGLObject( m_quadGPU );
-	CleanOGLObject( m_SuzanneGPU );
-	CleanOGLObject( m_sphereGPU );
+	CleanOGLObject(m_quadGPU);
+	CleanOGLObject(m_policeGPU);
+	CleanOGLObject(m_cashGPU);
 }
 
 void CMyApp::InitTextures()
 {
-	glCreateSamplers( 1, &m_SamplerID );
-	glSamplerParameteri( m_SamplerID, GL_TEXTURE_WRAP_S, GL_REPEAT );
-	glSamplerParameteri( m_SamplerID, GL_TEXTURE_WRAP_T, GL_REPEAT );
-	glSamplerParameteri( m_SamplerID, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
-	glSamplerParameteri( m_SamplerID, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+	// ---------------------- SAMPLERS ----------------------
 
-	// diffuse texture
-	ImageRGBA woodImage = ImageFromFile( "Assets/Wood_Table_Texture.png" );
+	// Linear
+	glCreateSamplers( 1, &m_linearSamplerID );
+	glSamplerParameteri( m_linearSamplerID, GL_TEXTURE_WRAP_S, GL_REPEAT );
+	glSamplerParameteri( m_linearSamplerID, GL_TEXTURE_WRAP_T, GL_REPEAT );
+	glSamplerParameteri( m_linearSamplerID, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR );
+	glSamplerParameteri( m_linearSamplerID, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
 
-	glCreateTextures( GL_TEXTURE_2D, 1, &m_woodTextureID );
-	glTextureStorage2D( m_woodTextureID, NumberOfMIPLevels( woodImage ), GL_RGBA8, woodImage.width, woodImage.height );
-	glTextureSubImage2D( m_woodTextureID, 0, 0, 0, woodImage.width, woodImage.height, GL_RGBA, GL_UNSIGNED_BYTE, woodImage.data() );
+	// Nearest
+	glCreateSamplers( 1, &m_nearestSamplerID );
+	glSamplerParameteri( m_nearestSamplerID, GL_TEXTURE_WRAP_S, GL_REPEAT );
+	glSamplerParameteri( m_nearestSamplerID, GL_TEXTURE_WRAP_T, GL_REPEAT );
+	glSamplerParameteri( m_nearestSamplerID, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
+	glSamplerParameteri( m_nearestSamplerID, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
 
-	glGenerateTextureMipmap( m_woodTextureID );
+	// ---------------------- TEXTURES ----------------------
 
-	ImageRGBA SuzanneImage = ImageFromFile( "Assets/wood.jpg" );
+	// Road
+	ImageRGBA roadImage = ImageFromFile("Assets/road.png");
+	glCreateTextures(GL_TEXTURE_2D, 1, &m_roadTextureID);
+	glTextureStorage2D(m_roadTextureID, NumberOfMIPLevels(roadImage), GL_RGBA8, roadImage.width, roadImage.height);
+	glTextureSubImage2D(m_roadTextureID, 0, 0, 0, roadImage.width, roadImage.height, GL_RGBA, GL_UNSIGNED_BYTE, roadImage.data());
+	glGenerateTextureMipmap(m_roadTextureID);
 
-	glCreateTextures( GL_TEXTURE_2D, 1, &m_SuzanneTextureID );
-	glTextureStorage2D( m_SuzanneTextureID, NumberOfMIPLevels( SuzanneImage ), GL_RGBA8, SuzanneImage.width, SuzanneImage.height );
-	glTextureSubImage2D( m_SuzanneTextureID, 0, 0, 0, SuzanneImage.width, SuzanneImage.height, GL_RGBA, GL_UNSIGNED_BYTE, SuzanneImage.data() );
+	// Police
+	ImageRGBA policeImage = ImageFromFile("Assets/police.png");
+	glCreateTextures(GL_TEXTURE_2D, 1, &m_policeTextureID);
+	glTextureStorage2D(m_policeTextureID, NumberOfMIPLevels(policeImage), GL_RGBA8, policeImage.width, policeImage.height);
+	glTextureSubImage2D(m_policeTextureID, 0, 0, 0, policeImage.width, policeImage.height, GL_RGBA, GL_UNSIGNED_BYTE, policeImage.data());
+	glGenerateTextureMipmap(m_policeTextureID);
 
-	glGenerateTextureMipmap( m_SuzanneTextureID );
+	// Cash
+	ImageRGBA cashImage = ImageFromFile("Assets/cash.jpg");
+	glCreateTextures(GL_TEXTURE_2D, 1, &m_cashTextureID);
+	glTextureStorage2D(m_cashTextureID, NumberOfMIPLevels(cashImage), GL_RGBA8, cashImage.width, cashImage.height);
+	glTextureSubImage2D(m_cashTextureID, 0, 0, 0, cashImage.width, cashImage.height, GL_RGBA, GL_UNSIGNED_BYTE, cashImage.data());
+	glGenerateTextureMipmap(m_cashTextureID);
 
-	ImageRGBA sphereImage = ImageFromFile( "Assets/MarbleBall.png" );
-
-	glCreateTextures( GL_TEXTURE_2D, 1, &m_sphereTextureID );
-	glTextureStorage2D( m_sphereTextureID, NumberOfMIPLevels( sphereImage ), GL_RGBA8, sphereImage.width, sphereImage.height );
-	glTextureSubImage2D( m_sphereTextureID, 0, 0, 0, sphereImage.width, sphereImage.height, GL_RGBA, GL_UNSIGNED_BYTE, sphereImage.data() );
-
-	glGenerateTextureMipmap( m_sphereTextureID );
+	// Ketchup
+	ImageRGBA ketchupImage = ImageFromFile("Assets/ketchup.png");
+	glCreateTextures(GL_TEXTURE_2D, 1, &m_ketchupTextureID);
+	glTextureStorage2D(m_ketchupTextureID, NumberOfMIPLevels(ketchupImage), GL_RGBA8, ketchupImage.width, ketchupImage.height);
+	glTextureSubImage2D(m_ketchupTextureID, 0, 0, 0, ketchupImage.width, ketchupImage.height, GL_RGBA, GL_UNSIGNED_BYTE, ketchupImage.data());
+	glGenerateTextureMipmap(m_ketchupTextureID);
 }
 
 void CMyApp::CleanTextures()
 {
-	glDeleteTextures( 1, &m_woodTextureID );
-	glDeleteTextures( 1, &m_SuzanneTextureID );
-	glDeleteTextures( 1, &m_sphereTextureID );
+	glDeleteTextures(1, &m_roadTextureID);
+	glDeleteTextures(1, &m_policeTextureID);
+	glDeleteTextures(1, &m_cashTextureID);
+	glDeleteTextures(1, &m_ketchupTextureID);
 
-	glDeleteSamplers( 1, &m_SamplerID );
+	glDeleteSamplers(1, &m_linearSamplerID);
+	glDeleteSamplers(1, &m_nearestSamplerID);
 }
 
 bool CMyApp::Init()
 {
 	SetupDebugCallback();
+
+	//test cash
+	// m_stacks.push_back(CashStack{glm::vec3(0.0f, 0.3f, 0.0f), true});
+	std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
 	// set the screen clearing color to blue-ish
 	glClearColor(0.125f, 0.25f, 0.5f, 1.0f);
@@ -174,18 +189,47 @@ void CMyApp::Clean()
 void CMyApp::Update( const SUpdateInfo& updateInfo )
 {
 	m_ElapsedTimeInSec = updateInfo.ElapsedTimeInSec;
-
 	m_cameraManipulator.Update( updateInfo.DeltaTimeInSec );
 
-	// world transforms
+	// ---------------------- WORLD TRANSFORMS ----------------------
 
-	m_tableWorldTransform = glm::translate( TABLE_POS ) 
-		* glm::rotate( glm::half_pi<float>(), glm::vec3( -1.0f,0.0,0.0) )
-		* glm::scale( glm::vec3( TABLE_SIZE ) );
+	// Road
+	m_roadWorldTransform = glm::translate(glm::vec3(0.0f, 0.0f, 0.0f))
+		* glm::rotate(glm::half_pi<float>(), glm::vec3(-1.0f, 0.0f, 0.0f))
+		* glm::scale(glm::vec3(10.0f));
 
-	m_sphereWorldTransform = glm::translate( SPHERE_POS );
+	// Police Car
+	float speed = glm::two_pi<float>() / 4.0f;
+	float angle = m_ElapsedTimeInSec * speed;
+	float radius = 4.0f;
+	glm::vec3 carPosition(
+		radius * glm::cos(angle),
+		0.0f,
+		radius * glm::sin(angle)
+	);
+	m_policePosition = carPosition;
+	m_policeWorldTransform = glm::translate(carPosition)
+		* glm::rotate(-angle, glm::vec3(0.0f, 1.0f, 0.0f))
+		* glm::scale(glm::vec3(0.01f));
 
-	m_SuzanneWorldTransform = glm::translate( SUZANNE_POS );
+	// Police car light
+	m_policeLightTimer += updateInfo.DeltaTimeInSec;
+	while (m_policeLightTimer >= 0.75f)
+	{
+		m_policeLightTimer -= 0.75f;
+		m_policeLightIsRed = !m_policeLightIsRed;
+	}
+
+	// Cash Stacks
+	for (size_t i = 0; i < m_stacks.size(); i++)
+	{
+		if (m_stacks[i].active)
+		{
+			m_stacks[i].worldTransform = glm::translate(m_stacks[i].position)
+				* glm::rotate(-angle, glm::vec3(0.0f, 0.1f, 0.0f))
+				* glm::scale(glm::vec3(0.2f));
+		}
+	}
 }
 
 void CMyApp::SetCommonUniforms()
@@ -203,41 +247,57 @@ void CMyApp::DrawObject(OGLObject& obj, const glm::mat4& world) {
 	glDrawElements(GL_TRIANGLES, obj.count, GL_UNSIGNED_INT, nullptr);
 }
 
-void CMyApp::RenderTable()
+void CMyApp::RenderRoad()
 {
-	// - setting up the texture uniform variables
-	glUniform1i( ul("textureImage"), 0 );
+	// Set up texture uniform variables
+	glUniform1i(ul("textureImage"), 0);
 
-	// Binding the textures, separately for each one
-	glBindTextureUnit( 0, m_woodTextureID );
-	glBindSampler( 0, m_SamplerID );
+	// Is this cash?          No
+	glUniform1i(ul("isCash"), 0);
 
-	DrawObject( m_quadGPU, m_tableWorldTransform );
+	// Bind textures
+	glBindTextureUnit(0, m_roadTextureID);
+	glBindSampler(0, m_linearSamplerID);
+
+	DrawObject(m_quadGPU, m_roadWorldTransform);
 }
 
-void CMyApp::RenderBall()
+void CMyApp::RenderPolice()
 {
-	// - setting up the texture uniform variables
-	glUniform1i( ul("textureImage"), 0 );
+	// Set up texture uniform variables
+	glUniform1i(ul("textureImage"), 0);
 
-	// Binding the textures, separately for each one
-	glBindTextureUnit( 0, m_sphereTextureID );
-	glBindSampler( 0, m_SamplerID );
+	// Is this cash?          No
+	glUniform1i(ul("isCash"), 0);
 
+	// Bind textures
+	glBindTextureUnit(0, m_policeTextureID);
+	glBindSampler(0, m_linearSamplerID);
 
-	DrawObject( m_sphereGPU, m_sphereWorldTransform );
+	DrawObject(m_policeGPU, m_policeWorldTransform);
 }
 
-void CMyApp::RenderSuzanne()
+void CMyApp::RenderCash()
 {
-	// - setting up the texture uniform variables
-	glUniform1i( ul("textureImage"), 0 );
+	// Set up texture uniform variables
+	glUniform1i(ul("textureImage"), 0);
 
-	// Binding the textures, separately for each one
-	glBindTextureUnit( 0, m_SuzanneTextureID );
-	glBindSampler( 0, m_SamplerID );
+	// Is this cash?          Yes
+	glUniform1i(ul("isCash"), 1);
 
-	DrawObject( m_SuzanneGPU, m_SuzanneWorldTransform );
+	// Bind textures
+	glBindTextureUnit(0, m_cashTextureID);
+	glBindSampler(0, m_linearSamplerID);
+
+	for (size_t i = 0; i < m_stacks.size(); i++)
+	{
+		if (m_stacks[i].active)
+		{
+			DrawObject(m_cashGPU, m_stacks[i].worldTransform);
+		}
+	}
+
+	// DrawObject(m_cashGPU, m_cashWorldTransform);
 }
 
 void CMyApp::Render()
@@ -245,30 +305,127 @@ void CMyApp::Render()
 	// clear the framebuffer (GL_COLOR_BUFFER_BIT)
 	// ... and the depth buffer (GL_DEPTH_BUFFER_BIT)
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
 	glUseProgram( m_programID );
-
 	SetCommonUniforms();
 
-	RenderTable();
-	RenderBall();
-	RenderSuzanne();
+	// Police light stuff
+	glm::vec3 policeLightPosition = m_policePosition + glm::vec3(0.0f, 2.0f, 0.0f);
+	glm::vec3 policeLa;
+	glm::vec3 policeLd;
+	glm::vec3 policeLs;
 
-	// turn the shader off
-	glUseProgram( 0 );
+	if (m_policeLightIsRed)	//Red
+	{
+		policeLa = glm::vec3(0.1, 0.0, 0.0);
+		policeLd = glm::vec3(1.0, 0.0, 0.0);
+		policeLs = glm::vec3(1.0, 0.0, 0.0);
+	}
+	else // Blue
+	{
+		policeLa = glm::vec3(0.0, 0.0, 0.1);
+		policeLd = glm::vec3(0.0, 0.0, 1.0);
+		policeLs = glm::vec3(0.0, 0.0, 1.0);
+	}
 
-	// Break the binding of the textures, separately for each one
-	glBindTextureUnit( 0, 0 );
-	glBindSampler( 0, 0 );
+	glUniform3fv(ul("policeLightPosition"), 1, glm::value_ptr(policeLightPosition));
+	glUniform3fv(ul("policeLightLa"), 1, glm::value_ptr(policeLa));
+	glUniform3fv(ul("policeLightLd"), 1, glm::value_ptr(policeLd));
+	glUniform3fv(ul("policeLightLs"), 1, glm::value_ptr(policeLs));
 
+	// Pick-up light stuff
+	if (m_pickedCashIndex >= 0 && m_stacks[m_pickedCashIndex].active)	// Cash picked
+	{
+		glUniform1i(ul("pickupLightActive"), 1);
 
-	// break the binding to the VAO
-	glBindVertexArray( 0 );
+		glm::vec3 pickupLightPosition = m_stacks[m_pickedCashIndex].position
+										+ glm::vec3(0.0f, 0.3f, 0.0f);
+		glUniform3fv(ul("pickupLightPosition"), 1, glm::value_ptr(pickupLightPosition));
+	}
+	else	// Cash not picked
+	{
+		glUniform1i(ul("pickupLightActive"), 0);
+	}
+
+	RenderRoad();
+	RenderPolice();
+	RenderCash();
+
+	glUseProgram( 0 );				// Turn shader off
+	glBindTextureUnit( 0, 0 );		// Break texture bindings
+	glBindSampler( 0, 0 );			// Break sampler bindings
+	glBindVertexArray( 0 );			// Break VAO binding
 }
 
 void CMyApp::RenderGUI()
 {
 	// ImGui::ShowDemoWindow();
+	ImGui::Begin("Car Stealers VII");
+
+	if (ImGui::Button("Generate Cash"))
+	{
+		GenerateCash();
+	}
+
+	if (ImGui::BeginListBox("Cash Stacks"))
+	{
+		for (size_t i = 0; i < m_stacks.size(); i++)
+		{
+			if (m_stacks[i].active)
+			{
+				std::string label = "Stack #" + std::to_string(i + 1);
+				bool isSelected = (m_pickedCashIndex == i);
+
+				if (ImGui::Selectable(label.c_str(), isSelected))
+				{
+					m_pickedCashIndex = i;
+				}
+
+				if (isSelected)
+				{
+					ImGui::SetItemDefaultFocus();
+				}
+			}
+		}
+
+		ImGui::EndListBox();
+	}
+
+	if (m_pickedCashIndex >= 0 && m_stacks[m_pickedCashIndex].active)
+	{
+		if (ImGui::Button("Pick Up"))
+		{
+			m_stacks[m_pickedCashIndex].active = false;
+			m_lastPickedPos = m_stacks[m_pickedCashIndex].position;
+			m_hasPickedCash = true;
+			m_pickedCashIndex = -1;
+		}
+	}
+
+	ImGui::End();
+}
+
+void CMyApp::GenerateCash()
+{
+	m_hasPickedCash = false;
+	m_pickedCashIndex = -1;
+
+	m_stacks.clear();
+	m_stacks.reserve(10);
+
+	for (int i = 0; i < 10; i++) 
+	{
+		float angleDegrees = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX) * 360.0f;
+		float angleRadians = glm::radians(angleDegrees);
+		float radius = static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX) * 3.5f;
+
+		glm::vec3 cashPosition(
+			radius * glm::cos(angleRadians),
+			0.3f,
+			radius * glm::sin(angleRadians)
+		);
+
+		m_stacks.push_back(CashStack{ cashPosition, true });
+	}
 }
 
 // https://wiki.libsdl.org/SDL3/SDL_KeyboardEvent

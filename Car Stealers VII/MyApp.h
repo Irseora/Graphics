@@ -23,6 +23,13 @@ struct SUpdateInfo
 	float DeltaTimeInSec   = 0.0f; // Elapsed time since the last update
 };
 
+struct CashStack
+{
+	glm::vec3 position{ 0.0f, 0.3f, 0.0f };
+	bool active = true;
+	glm::mat4 worldTransform{};
+};
+
 class CMyApp
 {
 public:
@@ -35,6 +42,8 @@ public:
 	void Update( const SUpdateInfo& );
 	void Render();
 	void RenderGUI();
+
+	void GenerateCash();
 
 	void KeyboardDown(const SDL_KeyboardEvent&);
 	void KeyboardUp(const SDL_KeyboardEvent&);
@@ -54,24 +63,18 @@ protected:
 
 	float m_ElapsedTimeInSec = 0.0f;
 
+	// Cash pickup stuff
+	int m_pickedCashIndex = -1;
+	bool m_hasPickedCash = false;
+	glm::vec3 m_lastPickedPos{ 0.0f, 0.0f, 0.0f };
+
 	bool m_IsLampOn = true;
 
-	glm::mat4 m_tableWorldTransform;
-	glm::mat4 m_sphereWorldTransform;
-	glm::mat4 m_SuzanneWorldTransform;
-
-	// Table params
-
-	static constexpr float     TABLE_SIZE = 5.0f;
-	static constexpr glm::vec3 TABLE_POS = glm::vec3( 0.0f, 0.0f, 0.0f );
-
-	// Suzanne params
-
-	static constexpr glm::vec3 SUZANNE_POS = glm::vec3( 2.0f, 1.0f, 2.0f );
-
-	// Sphere params
-
-	static constexpr glm::vec3 SPHERE_POS = glm::vec3( -2.0f, 1.0f, -2.0f );
+	// World transforms
+	glm::mat4 m_roadWorldTransform;
+	glm::mat4 m_policeWorldTransform;
+	// glm::mat4 m_cashWorldTransform;
+	glm::mat4 m_ketchupWorldTransform;
 
 	// Camera
 	Camera m_camera;
@@ -111,29 +114,39 @@ protected:
 	void CleanShaders();
 
 	// Variables related to geometry
-
 	OGLObject m_quadGPU = {};
-	OGLObject m_SuzanneGPU = {};
-	OGLObject m_sphereGPU = {};
+	OGLObject m_policeGPU = {};
+	OGLObject m_cashGPU = {};
+	OGLObject m_ketchupGPU = {};
 
 	// Initialization and deletion of geometry
 	void InitGeometry();
 	void CleanGeometry();
 
 	// Texturing and its variables
-    GLuint m_SamplerID = 0;
-
-	GLuint m_woodTextureID = 0;
-	GLuint m_SuzanneTextureID = 0;
-	GLuint m_sphereTextureID = 0;
+    GLuint m_linearSamplerID = 0;
+	GLuint m_nearestSamplerID = 0;
+	GLuint m_roadTextureID = 0;
+	GLuint m_policeTextureID = 0;
+	GLuint m_cashTextureID = 0;
+	GLuint m_ketchupTextureID = 0;
 
 	void SetCommonUniforms();
 
 	void DrawObject(OGLObject& obj, const glm::mat4& world);
-	void RenderTable();
-	void RenderBall();
-	void RenderSuzanne();
+	void RenderRoad();
+	void RenderPolice();
+	void RenderCash();
+	void RenderKetchup();
 
 	void InitTextures();
 	void CleanTextures();
+
+	// For gameplay logic
+	std::vector<CashStack> m_stacks;
+
+	// Police car stuff
+	glm::vec3 m_policePosition{ 0.0f, 0.0f, 0.0f };
+	float m_policeLightTimer = 0.0f;
+	bool m_policeLightIsRed = true;
 };
